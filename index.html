@@ -3,66 +3,281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#173b78">
+<meta name="theme-color" content="#10264b">
 <title>Joseph Smart Classroom</title>
-
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#e9edf5;color:#17243b;overflow:hidden}
-header{height:52px;background:#173b78;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
-header strong{font-size:15px}
-button,input,select{font:inherit}
-button{border:0;border-radius:7px;padding:9px;background:#edf2fa;color:#173b78;font-weight:bold;white-space:nowrap}
-button.active{background:#2864c5;color:white}
-button:active{opacity:.7}
-.toolbar{display:flex;gap:6px;overflow-x:auto;padding:7px;background:white;white-space:nowrap;align-items:center}
-.toolbar button{min-width:42px}
-label{font-size:13px;display:flex;align-items:center;gap:4px}
-#boardArea{height:calc(100dvh - 165px);position:relative;padding:7px}
-#board{width:100%;height:100%;display:block;background:white;border:2px solid #c5cede;border-radius:7px;touch-action:none}
-#pages{height:30px;display:flex;align-items:center;justify-content:center;gap:10px;background:#dce4f1}
-#bottom{height:45px;background:#173b78;display:flex;align-items:center;justify-content:space-around;overflow-x:auto}
-#bottom button{background:#315b99;color:white}
-#settings{display:none;position:absolute;z-index:30;top:8px;left:8px;background:white;padding:13px;border-radius:10px;box-shadow:0 3px 15px #0005;max-height:90%;overflow:auto;width:260px}
-#settings label{margin:12px 0}
-#settings button{margin:3px}
-#instrument{display:none;position:absolute;z-index:10;top:35%;left:15%;touch-action:none;user-select:none}
-.instrument-body{background:#fff2b5;border:2px solid #d39a28;color:#333;padding:8px;text-align:center;box-shadow:0 2px 5px #0003}
-#instrumentHandle{position:absolute;right:-12px;top:-12px;border-radius:50%;background:#173b78;color:white}
-.ruler{width:260px;height:48px}
-.protractor{width:190px;height:110px;border:2px solid #d39a28;border-radius:100px 100px 0 0;background:#fff2b5;text-align:center;padding-top:12px}
-.compass{width:100px;height:110px;border:2px solid #d39a28;border-radius:50% 50% 5px 5px;background:#fff2b5;text-align:center;padding-top:35px}
-#instrumentText{font-size:11px}
-#status{font-size:11px;color:white}
+:root{--navy:#10264b;--blue:#245fc5;--bg:#f2f5fa;--ink:#17243a;--muted:#68758a}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:linear-gradient(135deg,#10264b,#245fc5);color:white;padding:22px 17px 25px;border-radius:0 0 22px 22px}
+.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:13px;background:#fff;color:#173b78;display:grid;place-items:center;font-weight:bold;font-size:21px}.brand h1{font-size:18px;margin:0 0 4px}.brand small{opacity:.85}.welcome{margin-top:23px}.welcome h2{margin:0 0 7px;font-size:23px}.welcome p{margin:0;font-size:13px;line-height:1.5;color:#e2ebff}
+main{max-width:1000px;margin:auto;padding:18px 14px 35px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:7px 2px 12px}.section-title h3{font-size:16px;margin:0}.section-title span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border:1px solid #e3eaf4;background:white;border-radius:15px;padding:14px;text-align:left;min-height:103px;color:var(--ink);box-shadow:0 3px 12px #12294a0b}.card.primary{background:#eaf1ff;border-color:#d6e3ff}.ico{font-size:23px;margin-bottom:8px}.card strong{display:block;font-size:13px;margin-bottom:5px}.card small{font-size:11px;color:var(--muted);line-height:1.35}
+.tools-home{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mini{background:#fff;border:1px solid #e3eaf4;border-radius:13px;padding:12px 5px;min-height:80px;color:var(--ink)}.mini span{display:block;font-size:21px;margin-bottom:6px}.mini strong{font-size:11px}
+.note{background:#fff;border:1px solid #e3eaf4;border-radius:13px;padding:13px;color:#647188;font-size:12px;line-height:1.5;margin-top:18px}
+.screen{display:none;min-height:100vh}.screen.active{display:block}.subhead{background:var(--navy);color:#fff;padding:11px 12px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:20}.subhead strong{font-size:14px;flex:1}.back,.headbtn{background:#ffffff1c;border:1px solid #ffffff55;color:white;border-radius:9px;padding:8px 10px}
+.workspace{max-width:1100px;margin:auto;padding:10px}.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.tool{background:#fff;border:1px solid #d9e1ed;border-radius:8px;padding:8px 9px;font-size:12px;color:#233650}.tool.active{background:#dce8ff;border-color:#8aaceb;color:#173b78}
+.board{height:57vh;min-height:300px;position:relative;overflow:hidden;background:#fff;border:1px solid #cbd5e3;border-radius:9px;box-shadow:0 3px 15px #10264b17;touch-action:none;transition:transform .18s ease}.board.black{background:#183d2d;border:8px solid #795334;box-shadow:inset 0 0 0 2px #c7a777,0 3px 15px #10264b17}.board.blue{background:#163e75;border:7px solid #a5b4c9}.board.green-board{background:#07552f;border:8px solid #76502f;box-shadow:inset 0 0 0 2px #d3b47e,0 3px 15px #10264b17}.rotate-handle{position:absolute;right:-11px;top:-13px;border:1px solid #56718e;border-radius:50%;background:#fff;color:#16365f;width:27px;height:27px;font-size:18px;line-height:20px;padding:0;z-index:8;box-shadow:0 1px 5px #0003}
+#canvas{width:100%;height:100%;display:block;touch-action:none}.board-grid{background-image:linear-gradient(#dce5ef 1px,transparent 1px),linear-gradient(90deg,#dce5ef 1px,transparent 1px);background-size:25px 25px}
+.overlay{position:absolute;inset:0;pointer-events:none}.instrument{position:absolute;pointer-events:auto;touch-action:none;user-select:none;z-index:5;color:#24344d}.ruler{width:270px;height:58px;border:1.5px solid #60758b;background:linear-gradient(180deg,#ffffffed,#eaf3ffed);border-radius:5px;top:50%;left:50%;box-shadow:0 3px 12px #172b4944;background-image:repeating-linear-gradient(90deg,transparent 0 4px,#52647a 4.5px 5.5px,transparent 6px 9px),repeating-linear-gradient(90deg,transparent 0 19px,#253c5c 19.5px 20.5px,transparent 21px 49px),linear-gradient(180deg,#ffffffef,#eaf3ffef);font-size:10px;padding:5px 7px;transform-origin:center center;}.protractor{width:180px;height:92px;top:25px;left:35px;border:2px solid #6a8fb9;border-bottom:0;border-radius:100px 100px 0 0;background:#d9eaff80;text-align:center;padding-top:8px}.compass{width:120px;height:130px;top:25px;left:35px}.compass:before,.compass:after{content:"";position:absolute;top:10px;left:59px;width:2px;height:112px;background:#3b526e;transform:rotate(15deg)}.compass:after{transform:rotate(-15deg);background:#b54a4a}.instrument-label{font-size:10px;background:#fff9;padding:2px 4px;border-radius:3px;position:absolute;top:0;left:4px}
+.bottom{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px;font-size:12px;color:#52627a}.bottom input[type=range]{width:90px}.bottom input[type=color]{width:34px;height:28px;border:0;background:none}.status{font-size:11px;color:#647188;margin-left:auto}.swatch{width:25px;height:25px;border-radius:50%;border:1px solid #c7d0dd;padding:0}.palette-row{padding:7px 0}.page-swipe{position:relative;background:linear-gradient(180deg,#fafdff,#dce8f7);border:1px solid #b7c8df;border-top:4px solid #fff;border-radius:0 0 12px 12px;text-align:center;padding:12px 8px;color:#27466e;font-size:12px;font-weight:600;touch-action:none;user-select:none;box-shadow:0 5px 12px #18365a16;margin-top:-2px}.page-swipe:before{content:'⋮⋮';display:block;letter-spacing:4px;font-size:16px;line-height:14px;color:#8da2bd;margin-bottom:4px}.page-swipe:after{content:'DRAG DOWN ↓ NEXT PAGE  •  ↑ PREVIOUS PAGE';display:block;font-size:9px;letter-spacing:.5px;color:#60758f;margin-top:4px}
+.micbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#eaf1fb;border:1px solid #d8e3f2;border-radius:10px;padding:8px;margin:8px 0}.micbar button{border:0;border-radius:7px;padding:8px 10px;background:#fff;color:#17365f;font-size:12px}.micbar .rec{background:#c62828;color:#fff}.micbar small{font-size:11px;color:#52627a}
+.panel{background:#fff;border:1px solid #e1e8f1;border-radius:12px;padding:13px;margin:10px 0}.panel h3{margin:0 0 10px;font-size:15px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:7px 0}.field{padding:8px;border:1px solid #d5deea;border-radius:7px;min-width:70px;max-width:100%}.action{background:#245fc5;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:12px}.secondary{background:#edf2fa;color:#243650;border:1px solid #d9e2ef}.danger{background:#b52c38;color:#fff}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#07162bb8;z-index:50;display:none;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.dialog{background:white;border-radius:15px;padding:16px;width:min(560px,100%);max-height:85vh;overflow:auto}.dialog h3{margin:0 0 12px}.close{float:right;border:0;background:#edf1f7;border-radius:7px;padding:5px 9px}.page-list{display:grid;gap:7px}.page-item{display:flex;justify-content:space-between;align-items:center;padding:9px;background:#f3f6fb;border-radius:8px;font-size:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172b49;color:white;padding:10px 14px;border-radius:9px;font-size:12px;z-index:90;display:none;max-width:90%;text-align:center}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}.board{height:65vh}.workspace{padding:14px}.welcome h2{font-size:27px}}
+@media print{.subhead,.toolbar,.bottom,.micbar{display:none!important}.board{height:90vh;border:0;box-shadow:none}}
 </style>
 </head>
-
 <body>
-
-<header>
-<strong>Joseph Smart Classroom</strong>
-<button onclick="toggleSettings()">⚙ Settings</button>
-</header>
-
-<div class="toolbar" id="tools">
-<button class="active" data-tool="pen">✒ Pen</button>
-<button data-tool="pencil">✏ Pencil</button>
-<button data-tool="marker">🖊 Marker</button>
-<button data-tool="highlighter">🖍 Highlight</button>
-<button data-tool="chalk">▰ Chalk</button>
-<button data-tool="line">／ Line</button>
-<button data-tool="rect">▱ Rectangle</button>
-<button data-tool="circle">◯ Circle</button>
-<button data-tool="triangle">△ Triangle</button>
-<button data-tool="text">T Text</button>
-<button data-tool="eraser">⌫ Eraser</button>
-<button onclick="activateLasso()">Lasso Eraser</button>
-<button onclick="showInstrument('ruler')">Ruler</button>
-<button onclick="showInstrument('protractor')">Protractor</button>
-<button onclick="showInstrument('compass')">Compass</button>
-<button onclick="hideInstrument()">Hide instrument</button>
+<section id="home" class="screen active">
+<header><div class="brand"><div class="logo">J</div><div><h1>Joseph Smart Classroom</h1><small>Interactive teaching workspace</small></div></div><div class="welcome"><h2>Welcome to your classroom</h2><p>Prepare lessons, explain ideas and create interactive learning materials.</p></div></header>
+<main>
+<div class="section-title"><h3>Start teaching</h3><span>Choose a workspace</span></div>
+<div class="grid">
+<button class="card primary" onclick="newLesson('white')"><div class="ico">🖊️</div><strong>Create New Lesson</strong><small>Open a fresh whiteboard</small></button>
+<button class="card" onclick="newLesson('black')"><div class="ico">🧑‍🏫</div><strong>Blackboard</strong><small>Write with chalk on a dark board</small></button>
+<button class="card" onclick="newLesson('white')"><div class="ico">⬜</div><strong>Whiteboard</strong><small>Write and draw in a clean space</small></button>
+<button class="card" onclick="openSaved()"><div class="ico">📚</div><strong>Saved Lessons</strong><small>Open, rename or delete lessons</small></button>
+<button class="card" onclick="openInstrument('ruler')"><div class="ico">📐</div><strong>Teaching Instruments</strong><small>Ruler, protractor and compass</small></button>
+<button class="card" onclick="openLab()"><div class="ico">⚛️</div><strong>Physics & Mathematics Lab</strong><small>Projectile, graphs and circuits</small></button>
 </div>
+<div class="panel"><div class="section-title"><h3>Classroom tools</h3><span>Ready to use</span></div><div class="tools-home">
+<button class="mini" onclick="openEquation()"><span>∑</span><strong>Equations</strong></button><button class="mini" onclick="openCalculator()"><span>🧮</span><strong>Calculator</strong></button><button class="mini" onclick="openGraph()"><span>📈</span><strong>Graph Plotter</strong></button><button class="mini" onclick="presentLesson()"><span>▶️</span><strong>Present</strong></button><button class="mini" onclick="exportPDF()"><span>📄</span><strong>Export / Print PDF</strong></button><button class="mini" onclick="openSettings()"><span>⚙️</span><strong>Settings</strong></button><button class="mini" onclick="openSaved()"><span>🗂️</span><strong>Lesson Manager</strong></button><button class="mini" onclick="importImage()"><span>🖼️</span><strong>Insert Image</strong></button><button class="mini" onclick="openAudioHelp()"><span>🎙️</span><strong>Voice Recording</strong></button><button class="mini" onclick="openSymbols()"><span>Ω</span><strong>Maths & Physics Symbols</strong></button><button class="mini" onclick="openPlatforms()"><span>🤖</span><strong>AI & Learning Platforms</strong></button><button class="mini" onclick="openAnimationPlatforms()"><span>🎞️</span><strong>Animation Creators</strong></button>
+</div></div>
+<div class="note"><b>How to use:</b> Open a board, choose a tool, draw with your finger or stylus. Save lessons on this phone. Microphone recording requires permission and a browser that supports audio recording.</div>
+</main></section>
 
-<div class="toolbar">
-<label>Colour <input type="color" id="colour" value="#173b78"></label>
-<label>Size <input type="range" id="size" min="1" max="35"
+<section id="boardScreen" class="screen">
+<div class="subhead"><button class="back" onclick="goHome()">← Home</button><strong id="boardTitle">Whiteboard</strong><button class="headbtn" onclick="presentLesson()">Present</button></div>
+<div class="workspace">
+<div class="toolbar" id="tools">
+<button class="tool active" data-tool="pen" title="Smooth ink pen" onclick="setTool('pen')">🖊️ Fine Pen</button>
+<button class="tool" data-tool="fountain" onclick="setTool('fountain')">🖋️ Fountain</button>
+<button class="tool" data-tool="ballpoint" onclick="setTool('ballpoint')">Ballpoint</button>
+<button class="tool" data-tool="brush" onclick="setTool('brush')">🖌️ Brush</button>
+<button class="tool" data-tool="pencil" title="Coloured pencil texture" onclick="setTool('pencil')">✏️ HB Pencil</button>
+<button class="tool" data-tool="softPencil" onclick="setTool('softPencil')">Soft Pencil</button>
+<button class="tool" data-tool="colourPencil" onclick="setTool('colourPencil')">Colour Pencil</button>
+<button class="tool" data-tool="charcoal" onclick="setTool('charcoal')">Charcoal</button><button class="tool" data-tool="chalk" title="Chalk texture for dark boards" onclick="setTool('chalk')">▰ Chalk</button><button class="tool" data-tool="marker" onclick="setTool('marker')">Marker</button><button class="tool" data-tool="highlighter" onclick="setTool('highlighter')">Highlighter</button><button class="tool" data-tool="eraser" onclick="setTool('eraser')">Eraser</button><button class="tool" data-tool="lasso" onclick="setTool('lasso')">Lasso erase</button><button class="tool" data-tool="line" onclick="setTool('line')">Line</button><button class="tool" data-tool="rect" onclick="setTool('rect')">Rectangle</button><button class="tool" data-tool="circle" onclick="setTool('circle')">Circle</button><button class="tool" data-tool="triangle" onclick="setTool('triangle')">Triangle</button><button class="tool" data-tool="rulerLine" onclick="setTool('rulerLine')">Ruler straight line</button><button class="tool" data-tool="text" onclick="setTool('text')">Styled text</button><button class="tool" onclick="openSymbols()">Ω Symbols</button>
+<button class="tool" onclick="undo()">↶ Undo</button><button class="tool" onclick="redo()">↷ Redo</button><button class="tool" onclick="clearBoard()">Clear</button><button class="tool" onclick="toggleBoard()">Board colour</button><button class="tool" onclick="toggleGrid()">Grid</button><button class="tool" onclick="previousPage()">← Page</button><button class="tool" onclick="nextPage()">Page →</button><button class="tool" onclick="openPages()">Manage pages</button><button class="tool" onclick="openInstrument('ruler')">Ruler</button><button class="tool" onclick="openInstrument('protractor')">Protractor</button><button class="tool" onclick="openInstrument('compass')">Compass</button><button class="tool" onclick="slideDuster()">Duster</button><button class="tool" onclick="importImage()">Insert image</button><button class="tool" onclick="exportPNG()">Save PNG</button>
+</div>
+<div class="board" id="board"><canvas id="canvas"></canvas><div class="overlay" id="overlay"></div></div>
+<div class="bottom"><label>Colour <input type="color" id="colour" value="#173b78"></label><label>Size <input type="range" id="size" min="1" max="40" value="4"></label><label>Pen size <select id="sizePreset" class="field" onchange="setSizePreset(this.value)"><option value="2">Small</option><option value="4" selected>Medium</option><option value="7">Large</option><option value="12">Bigger</option><option value="20">Extra big</option></select></label><label>Writing style <select id="writingStyle" class="field"><option value="Arial">Clear</option><option value="Georgia">Serif</option><option value="cursive">Handwriting</option><option value="Comic Sans MS">Rounded</option><option value="monospace">Technical</option></select></label><label>Font <select id="fontSize" class="field"><option>16</option><option selected>24</option><option>32</option><option>40</option><option>48</option><option>60</option></select></label><button class="tool" onclick="saveLesson()">💾 Save lesson</button><button class="tool" onclick="exportPDF()">Print/PDF</button><span class="status" id="pageInfo">Page 1</span></div>
+<div class="row palette-row" aria-label="Quick colour palette"><strong style="font-size:11px">Quick colours:</strong><button class="swatch" style="background:#111111" onclick="pickColour('#111111')"></button><button class="swatch" style="background:#ffffff;border:1px solid #aaa" onclick="pickColour('#ffffff')"></button><button class="swatch" style="background:#e53935" onclick="pickColour('#e53935')"></button><button class="swatch" style="background:#1565c0" onclick="pickColour('#1565c0')"></button><button class="swatch" style="background:#2e7d32" onclick="pickColour('#2e7d32')"></button><button class="swatch" style="background:#f9a825" onclick="pickColour('#f9a825')"></button><button class="swatch" style="background:#8e24aa" onclick="pickColour('#8e24aa')"></button><button class="swatch" style="background:#ef6c00" onclick="pickColour('#ef6c00')"></button><button class="tool" onclick="openSymbols()">Insert symbols & signs</button></div><div class="page-swipe" id="pageSwipe">Drag this page edge DOWN for next page • UP for previous page</div>
+<div class="micbar"><button class="rec" id="recordBtn" onclick="startRecording()">● Record voice</button><button onclick="pauseRecording()">Ⅱ Pause</button><button onclick="resumeRecording()">▶ Resume</button><button onclick="stopRecording()">■ Stop</button><small id="recordStatus">Microphone ready</small><small id="recordTime">00:00</small><audio id="audioPlayer" controls class="hidden"></audio><button onclick="downloadAudio()" id="downloadAudioBtn" class="hidden">Download audio</button></div>
+</div></section>
+
+<section id="labScreen" class="screen"><div class="subhead"><button class="back" onclick="goHome()">← Home</button><strong>Physics & Mathematics Laboratory</strong></div><main>
+<div class="panel"><h3>Projectile motion simulator</h3><div class="row"><label>Initial speed (m/s) <input id="speedVal" class="field" type="number" value="20" min="1" max="100"></label><label>Angle (°) <input id="angleVal" class="field" type="number" value="45" min="1" max="89"></label><label>Gravity <input id="gravityVal" class="field" type="number" value="9.8" step=".1"></label><button class="action" onclick="runProjectile()">Calculate & draw</button></div><canvas id="projectileCanvas" width="700" height="300" style="width:100%;border:1px solid #dce3ed;border-radius:8px"></canvas><p id="projectileResult" style="font-size:12px;color:#52627a">Enter values and calculate the range, maximum height and flight time.</p></div>
+<div class="panel"><h3>Ohm's law calculator</h3><div class="row"><label>Voltage (V) <input id="volt" class="field" type="number" value="12"></label><label>Resistance (Ω) <input id="resist" class="field" type="number" value="4"></label><button class="action" onclick="ohmsLaw()">Calculate current</button></div><p id="ohmResult">Current: 3 A</p></div>
+<div class="panel"><h3>Wave relationship</h3><div class="row"><label>Frequency (Hz) <input id="freq" class="field" type="number" value="50"></label><label>Wavelength (m) <input id="wave" class="field" type="number" value="2"></label><button class="action" onclick="waveCalc()">Calculate speed</button></div><p id="waveResult">Wave speed: 100 m/s</p></div>
+</main></section>
+
+<div class="modal" id="modal"><div class="dialog"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
+<input id="imageInput" type="file" accept="image/*" class="hidden">
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const home=$('home'),boardScreen=$('boardScreen'),labScreen=$('labScreen'),board=$('board'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),overlay=$('overlay');
+let tool='pen',dark=false,grid=false,drawing=false,start=null,last=null,history=[],redoStack=[],pages=[],pageIndex=0,lessonName='Untitled lesson',recordedBlob=null,mediaRecorder=null,audioChunks=[],recordStart=0,timer=null,elapsed=0,currentInstrument=null,lassoPoints=[],instrumentRotation=0;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.tm);toast.tm=setTimeout(()=>t.style.display='none',2600)}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function newLesson(type){lessonName='Untitled lesson';pages=[null];pageIndex=0;history=[];redoStack=[];dark=type==='black';showScreen('boardScreen');setBoardMode();resizeCanvas(true);updatePageInfo();overlay.innerHTML=''}
+function goHome(){showScreen('home')}
+function setBoardMode(){board.dataset.mode=dark?'black':'white';board.classList.toggle('black',dark);board.classList.remove('green-board');board.classList.toggle('blue',false);$('boardTitle').textContent=dark?'Blackboard':'Whiteboard';$('colour').value=dark?'#ffffff':'#173b78'}
+function toggleBoard(){const modes=['white','black','green'];let mode=board.dataset.mode|| (dark?'black':'white');mode=modes[(modes.indexOf(mode)+1)%modes.length];board.dataset.mode=mode;dark=mode!=='white';board.classList.toggle('black',mode==='black');board.classList.toggle('green-board',mode==='green');board.classList.toggle('blue',false);$('boardTitle').textContent=mode==='white'?'Whiteboard':mode==='black'?'Blackboard':'Green chalkboard';$('colour').value=dark?'#ffffff':'#173b78';toast($('boardTitle').textContent+' selected')}
+function resizeCanvas(clear=false){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;let old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;if(!clear&&old.width&&old.height)old.getContext('2d',{willReadFrequently:true}).drawImage(canvas,0,0);canvas.width=Math.round(r.width*devicePixelRatio);canvas.height=Math.round(r.height*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);if(!clear&&old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,r.width,r.height)}
+window.addEventListener('resize',()=>{if(boardScreen.classList.contains('active'))resizeCanvas()});
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));toast(t==='lasso'?'Draw around the area you want to erase.':t==='text'?'Tap the board to type text.':t+' tool selected')}
+function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function snap(){try{return canvas.toDataURL()}catch(e){return null}}
+function remember(){history.push(snap());if(history.length>40)history.shift();redoStack=[]}
+function restore(data){
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.restore();
+  if(!data)return;
+  const im=new Image();
+  im.onload=()=>{
+    ctx.save();
+    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    ctx.clearRect(0,0,canvas.width/devicePixelRatio,canvas.height/devicePixelRatio);
+    ctx.drawImage(im,0,0,canvas.width/devicePixelRatio,canvas.height/devicePixelRatio);
+    ctx.restore();
+  };
+  im.src=data;
+}
+function undo(){if(!history.length)return;redoStack.push(snap());restore(history.pop())}
+function redo(){if(!redoStack.length)return;history.push(snap());restore(redoStack.pop())}
+function clearBoard(){if(confirm('Clear this page?')){remember();ctx.clearRect(0,0,canvas.width,canvas.height)}}
+function drawSegment(a,b,preview=false){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const colour=$('colour').value,size=+$('size').value;ctx.strokeStyle=colour;ctx.fillStyle=colour;ctx.lineWidth=size;
+if(tool==='eraser'){ctx.globalCompositeOperation='destination-out';ctx.lineWidth=size*5}
+if(tool==='marker'){ctx.globalAlpha=.48;ctx.lineWidth=size*2.5}
+if(tool==='highlighter'){ctx.globalAlpha=.25;ctx.lineWidth=size*4}
+if(tool==='chalk'){ctx.globalAlpha=.88;ctx.setLineDash([1,1]);ctx.lineWidth=size*1.8}
+if(tool==='pencil'){ctx.globalAlpha=.72;ctx.lineWidth=Math.max(1,size*.62)}
+if(tool==='softPencil'){ctx.globalAlpha=.38;ctx.lineWidth=Math.max(1,size*1.25);ctx.shadowColor=colour;ctx.shadowBlur=1.5}
+if(tool==='colourPencil'){ctx.globalAlpha=.82;ctx.lineWidth=Math.max(1,size*.8);ctx.setLineDash([2,1])}
+if(tool==='charcoal'){ctx.globalAlpha=.55;ctx.lineWidth=size*1.8;ctx.setLineDash([1,2])}
+if(tool==='fountain'){ctx.lineWidth=Math.max(1,size*.78)}
+if(tool==='ballpoint'){ctx.globalAlpha=.9;ctx.lineWidth=Math.max(1,size*.72)}
+if(tool==='brush'){ctx.globalAlpha=.72;ctx.lineWidth=size*2.8;ctx.shadowColor=colour;ctx.shadowBlur=1}
+ctx.beginPath();
+if(tool==='line'||tool==='rulerLine'){let end=b;if(tool==='rulerLine'){const ruler=overlay.querySelector('.ruler');const angle=ruler?((parseFloat(ruler.dataset.angle)||0)*Math.PI/180):0;const dx=b.x-start.x,dy=b.y-start.y,projection=dx*Math.cos(angle)+dy*Math.sin(angle);end={x:start.x+projection*Math.cos(angle),y:start.y+projection*Math.sin(angle)}}ctx.moveTo(start.x,start.y);ctx.lineTo(end.x,end.y)}
+else if(tool==='rect'){ctx.rect(start.x,start.y,b.x-start.x,b.y-start.y)}
+else if(tool==='circle'){const rx=(b.x-start.x)/2,ry=(b.y-start.y)/2;ctx.ellipse(start.x+rx,start.y+ry,Math.abs(rx),Math.abs(ry),0,0,Math.PI*2)}
+else if(tool==='triangle'){const dx=b.x-start.x,dy=b.y-start.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,base=len*.72;const tip={x:start.x+dx,y:start.y+dy},left={x:start.x-ux*base/2+px*base*.42,y:start.y-uy*base/2+py*base*.42},right={x:start.x-ux*base/2-px*base*.42,y:start.y-uy*base/2-py*base*.42};ctx.moveTo(tip.x,tip.y);ctx.lineTo(left.x,left.y);ctx.lineTo(right.x,right.y);ctx.closePath()}
+else{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
+ctx.stroke();ctx.restore()}
+let gestureSnapshot=null;
+function projectToRuler(point){
+  const ruler=overlay.querySelector('.ruler');
+  if(!ruler)return null;
+  const cx=ruler.offsetLeft+ruler.offsetWidth/2;
+  const cy=ruler.offsetTop+ruler.offsetHeight/2;
+  const angle=(+(ruler.dataset.angle||0))*Math.PI/180;
+  const ux=Math.cos(angle),uy=Math.sin(angle);
+  const along=(point.x-cx)*ux+(point.y-cy)*uy;
+  return {x:cx+along*ux,y:cy+along*uy};
+}
+function redrawShape(end){
+  if(!gestureSnapshot)return;
+  ctx.putImageData(gestureSnapshot,0,0);
+  let target=end;
+  if(tool==='rulerLine'){
+    if(!overlay.querySelector('.ruler')){toast('Place the ruler on the board first');return}
+    target=projectToRuler(end);
+    start=projectToRuler(start);
+  }
+  drawSegment(start,target,true);
+}
+canvas.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const p=pos(e);
+  if(tool==='text'){
+    const txt=prompt('Enter text to place on the board:');
+    if(txt){remember();ctx.save();ctx.fillStyle=$('colour').value;ctx.font=`${$('fontSize').value}px ${$('writingStyle').value}`;ctx.fillText(txt,p.x,p.y);ctx.restore()}
+    return;
+  }
+  if(tool==='rulerLine'&&!overlay.querySelector('.ruler')){toast('Tap Ruler, move it to your chosen position, then draw.');return}
+  remember();drawing=true;start=p;last=p;
+  gestureSnapshot=ctx.getImageData(0,0,canvas.width,canvas.height);
+  if(tool==='rulerLine')start=projectToRuler(p);
+  lassoPoints=[p];canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drawing)return;e.preventDefault();const p=pos(e);
+  if(['line','rulerLine','rect','circle','triangle'].includes(tool)){redrawShape(p)}
+  else if(tool==='lasso'){
+    ctx.putImageData(gestureSnapshot,0,0);lassoPoints.push(p);
+    ctx.save();ctx.strokeStyle='#e04b4b';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(lassoPoints[0].x,lassoPoints[0].y);
+    lassoPoints.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));ctx.stroke();ctx.restore();
+  }else{drawSegment(last,p)}
+  last=p;
+});
+function finishDraw(e){
+  if(!drawing)return;const p=pos(e);
+  if(['line','rulerLine','rect','circle','triangle'].includes(tool)){redrawShape(p)}
+  else if(tool==='lasso'){
+    ctx.putImageData(gestureSnapshot,0,0);
+    if(lassoPoints.length>2){
+      ctx.save();ctx.globalCompositeOperation='destination-out';ctx.beginPath();
+      ctx.moveTo(lassoPoints[0].x,lassoPoints[0].y);
+      lassoPoints.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));
+      ctx.closePath();ctx.fill();ctx.restore();
+    }
+  }
+  drawing=false;last=null;lassoPoints=[];gestureSnapshot=null;
+}
+canvas.addEventListener('pointerup',finishDraw);
+canvas.addEventListener('pointercancel',e=>{if(drawing)finishDraw(e);});canvas.addEventListener('pointercancel',e=>{if(drawing)finishDraw(e);});
+function toggleGrid(){grid=!grid;board.classList.toggle('board-grid',grid)}
+function slideDuster(){remember();const d=document.createElement('div');d.textContent='🧽';d.style.cssText='position:absolute;z-index:10;top:45%;left:0;font-size:42px;transition:left 1.4s linear;pointer-events:none';board.appendChild(d);let x=0;const max=board.clientWidth-55;const step=()=>{const w=58,h=76;ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillRect(x,board.clientHeight*.40,w,h);ctx.restore();x+=Math.max(4,max/45);d.style.left=x+'px';if(x<max)requestAnimationFrame(step);else setTimeout(()=>d.remove(),500)};step()}
+function updatePageInfo(){$('pageInfo').textContent=`Page ${pageIndex+1} of ${pages.length}`}
+function saveCurrentPage(){pages[pageIndex]=snap()}
+function openPages(){saveCurrentPage();showModal(`<h3>Lesson pages</h3><div class="row"><button class="action" onclick="addPage()">＋ Add page</button><button class="action secondary" onclick="renameLesson()">Rename lesson</button></div><div id="pageList" class="page-list"></div>`);renderPages()}
+function renderPages(){const el=$('pageList');if(!el)return;el.innerHTML='';pages.forEach((p,i)=>{const row=document.createElement('div');row.className='page-item';const label=document.createElement('span');label.textContent=`Page ${i+1}${i===pageIndex?' (current)':''}`;const b=document.createElement('button');b.className='tool';b.textContent='Open';b.onclick=()=>{saveCurrentPage();pageIndex=i;restore(pages[i]);updatePageInfo();closeModal()};row.append(label,b);el.append(row)})}
+function addPage(){saveCurrentPage();pages.push(null);pageIndex=pages.length-1;ctx.clearRect(0,0,canvas.width,canvas.height);history=[];redoStack=[];updatePageInfo();closeModal();toast('New page added')}
+function previousPage(){if(pageIndex<=0)return toast('This is the first page');saveCurrentPage();pageIndex--;restore(pages[pageIndex]);history=[];redoStack=[];updatePageInfo()}
+function nextPage(){if(pageIndex>=pages.length-1){addPage();return}saveCurrentPage();pageIndex++;restore(pages[pageIndex]);history=[];redoStack=[];updatePageInfo()}
+function turnPage(direction){
+  const action=direction==='next'?nextPage:previousPage;
+  board.style.transform=direction==='next'?'translateY(12px)':'translateY(-12px)';
+  setTimeout(()=>{action();board.style.transform='translateY(0)'},90);
+}
+(function(){
+  const strip=$('pageSwipe');let sx=0,sy=0;
+  strip.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  strip.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dy)>25&&Math.abs(dy)>Math.abs(dx)){dy>0?turnPage('next'):turnPage('previous')}
+    else if(Math.abs(dx)>35){dx<0?turnPage('next'):turnPage('previous')}
+  },{passive:true});
+  strip.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>15){e.preventDefault();e.deltaY>0?turnPage('next'):turnPage('previous')}},{passive:false});
+})();
+function renameLesson(){const n=prompt('Lesson name:',lessonName);if(n)lessonName=n}
+function saveLesson(){saveCurrentPage();const data={name:lessonName,updated:new Date().toLocaleString(),dark,pages};try{let all=JSON.parse(localStorage.getItem('jsc_lessons')||'[]');const ix=all.findIndex(x=>x.name===lessonName);if(ix>=0)all[ix]=data;else all.push(data);localStorage.setItem('jsc_lessons',JSON.stringify(all));toast('Lesson saved on this phone')}catch(e){toast('Storage is full. Export page as PNG instead.')} }
+function openSaved(){let all=[];try{all=JSON.parse(localStorage.getItem('jsc_lessons')||'[]')}catch(e){}showModal('<h3>Saved lessons</h3><div id="savedList" class="page-list"></div>');const el=$('savedList');if(!all.length){el.textContent='No saved lessons yet. Open a board and tap Save lesson.';return}all.forEach((item,i)=>{const row=document.createElement('div');row.className='page-item';const name=document.createElement('span');name.textContent=item.name+' • '+item.updated;const actions=document.createElement('span');const open=document.createElement('button');open.className='tool';open.textContent='Open';open.onclick=()=>{lessonName=item.name;pages=item.pages||[null];pageIndex=0;dark=!!item.dark;showScreen('boardScreen');setBoardMode();resizeCanvas(true);restore(pages[0]);history=[];updatePageInfo();closeModal()};const del=document.createElement('button');del.className='tool';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this lesson?')){all.splice(i,1);localStorage.setItem('jsc_lessons',JSON.stringify(all));openSaved()}};actions.append(open,del);row.append(name,actions);el.append(row)})}
+function exportPNG(){const a=document.createElement('a');a.download=(lessonName||'lesson')+'-page-'+(pageIndex+1)+'.png';a.href=canvas.toDataURL('image/png');a.click()}
+function exportPDF(){if(!boardScreen.classList.contains('active')){toast('Open a board first to print lesson pages');return}window.print()}
+function presentLesson(){if(!boardScreen.classList.contains('active')){toast('Open a lesson first');return}document.documentElement.requestFullscreen?.().catch(()=>{});toast('Presentation mode. Press Back or Escape to exit.')}
+function importImage(){$('imageInput').click()}
+$('imageInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{remember();const maxW=canvas.clientWidth*.8,maxH=canvas.clientHeight*.8,scale=Math.min(maxW/im.width,maxH/im.height,1);ctx.drawImage(im,20,20,im.width*scale,im.height*scale);URL.revokeObjectURL(url)};im.src=url;e.target.value=''})
+function showModal(content){$('modalContent').innerHTML=content;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function openInstrument(kind){
+  if(!boardScreen.classList.contains('active'))newLesson('white');
+  overlay.innerHTML='';
+  const el=document.createElement('div');el.className='instrument '+kind;el.dataset.angle='0';
+  if(kind==='ruler'){
+    el.innerHTML='<span style="position:absolute;left:7px;top:4px;font-weight:bold;font-size:10px">0</span><span style="position:absolute;left:55px;top:4px;font-size:10px">5</span><span style="position:absolute;left:105px;top:4px;font-size:10px">10</span><span style="position:absolute;left:155px;top:4px;font-size:10px">15</span><span style="position:absolute;left:205px;top:4px;font-size:10px">20</span><span style="position:absolute;right:7px;top:4px;font-size:10px">25 cm</span><span class="instrument-label" style="top:auto;bottom:3px;left:8px">CLEAR 25 cm RULER • DRAG ANYWHERE</span>';
+  }else if(kind==='protractor'){
+    el.innerHTML='<span class="instrument-label">PROTRACTOR • drag to move</span><div style="font-size:10px;margin-top:24px">0°　30°　45°　60°　90°　120°　150°　180°</div>';
+  }else{el.innerHTML='<span class="instrument-label">COMPASS • drag to move</span>';}
+  const rot=document.createElement('button');rot.className='rotate-handle';rot.title='Rotate instrument';rot.textContent='↻';el.append(rot);
+  overlay.append(el);
+  requestAnimationFrame(()=>{el.style.left=Math.max(4,(board.clientWidth-el.offsetWidth)/2)+'px';el.style.top=Math.max(4,(board.clientHeight-el.offsetHeight)/2)+'px'});
+  makeDraggable(el);currentInstrument=el;
+  toast(kind+' placed on the board. Drag it to the exact position; rotate with ↻.');
+}
+function makeDraggable(el){let ox=0,oy=0,active=false;el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('rotate-handle'))return;active=true;const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!active)return;const r=board.getBoundingClientRect();el.style.left=Math.max(0,Math.min(r.width-el.offsetWidth,e.clientX-r.left-ox))+'px';el.style.top=Math.max(0,Math.min(r.height-el.offsetHeight,e.clientY-r.top-oy))+'px'});el.addEventListener('pointerup',()=>active=false);const rot=el.querySelector('.rotate-handle');rot.addEventListener('click',e=>{e.stopPropagation();let a=(+(el.dataset.angle||0)+15)%360;el.dataset.angle=a;el.style.transform=`rotate(${a}deg)`;toast('Instrument rotated to '+a+'°')});rot.addEventListener('pointerdown',e=>e.stopPropagation())}
+function openEquation(){showModal('<h3>Insert mathematical equation</h3><p style="font-size:12px;color:#65738a">Enter an equation using normal keyboard characters. It will be placed on the board as text.</p><input id="eqText" class="field" style="width:100%" placeholder="e.g. F = ma or x = (-b ± √(b²-4ac))/2a"><div class="row"><button class="action" onclick="placeEquation()">Insert on board</button></div>')}
+function placeEquation(){const v=$('eqText').value;if(!v)return;closeModal();if(!boardScreen.classList.contains('active'))newLesson('white');remember();ctx.save();ctx.fillStyle=$('colour').value;ctx.font='26px Georgia';ctx.fillText(v,24,45+pageIndex*0);ctx.restore();toast('Equation inserted')}
+function openCalculator(){showModal(`<h3>Scientific calculator</h3><input id="calcDisplay" class="field" style="width:100%;font-size:20px;text-align:right" value="0" readonly><div class="row" style="display:grid;grid-template-columns:repeat(4,1fr)">${['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','(',')','sin(','cos(','tan(','√(','π','^','+','C','=','log(','ln(','Ans'].map(k=>`<button class="tool" style="padding:13px" onclick="calcKey('${k}')">${k}</button>`).join('')}</div><p style="font-size:10px;color:#68758a">Trigonometric functions use radians. Use parentheses for clear expressions.</p>`)}
+let calcExpr='',calcAns=0;
+function calcKey(k){const d=$('calcDisplay');if(!d)return;if(k==='C'){calcExpr='';d.value='0';return}if(k==='='){try{let ex=calcExpr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/π/g,'Math.PI').replace(/√\(/g,'Math.sqrt(').replace(/sin\(/g,'Math.sin(').replace(/cos\(/g,'Math.cos(').replace(/tan\(/g,'Math.tan(').replace(/log\(/g,'Math.log10(').replace(/ln\(/g,'Math.log(');if(!/^[0-9+\-*/().\sA-Za-z_*]+$/.test(ex))throw Error('Invalid');const val=Function('"use strict";return ('+ex+')')();if(!Number.isFinite(val))throw Error('Invalid');calcAns=val;calcExpr=String(val);d.value=calcExpr}catch(e){d.value='Error';calcExpr=''}return}if(k==='Ans')k=String(calcAns);calcExpr+=k;d.value=calcExpr}
+function openGraph(){showModal('<h3>Graph plotter</h3><div class="row"><label>Function y = <input id="graphFn" class="field" value="x*x" style="width:110px"></label><label>x min <input id="xmin" class="field" type="number" value="-10"></label><label>x max <input id="xmax" class="field" type="number" value="10"></label><button class="action" onclick="plotGraph()">Plot</button></div><canvas id="graphCanvas" width="700" height="360" style="width:100%;border:1px solid #dce3ed;border-radius:8px"></canvas><p style="font-size:11px;color:#68758a">Use x, +, -, *, /, parentheses, Math.sin(x), Math.cos(x), Math.tan(x), Math.sqrt(x).</p>')}
+function plotGraph(){const c=$('graphCanvas'),g=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,xmin=+$('xmin').value,xmax=+$('xmax').value,fn=$('graphFn').value;if(!Number.isFinite(xmin)||!Number.isFinite(xmax)||xmin>=xmax)return toast('Set a valid x range: minimum must be smaller than maximum');if(!fn.trim())return toast('Enter a function such as x*x');g.clearRect(0,0,w,h);g.strokeStyle='#e5eaf1';g.lineWidth=1;for(let x=0;x<=w;x+=35){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=35){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}const X=x=>((x-xmin)/(xmax-xmin))*w,Y=y=>h/2-y*(h/20);g.strokeStyle='#53647c';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.moveTo(X(0),0);g.lineTo(X(0),h);g.stroke();g.strokeStyle='#245fc5';g.lineWidth=3;g.beginPath();let started=false;for(let px=0;px<w;px++){const x=xmin+(px/w)*(xmax-xmin);let y;try{y=Function('x','return ('+fn+')')(x)}catch(e){return toast('Check the function syntax')}if(!Number.isFinite(y)||Math.abs(y)>1e4){started=false;continue}const py=Y(y);if(!started){g.moveTo(px,py);started=true}else g.lineTo(px,py)}g.stroke()}
+function openLab(){showScreen('labScreen')}
+function runProjectile(){const u=+$('speedVal').value,a=+$('angleVal').value*Math.PI/180,g=+$('gravityVal').value;if(!(u>0&&g>0&&a>0&&a<Math.PI/2))return toast('Enter valid positive values and angle below 90°');const t=2*u*Math.sin(a)/g,R=u*u*Math.sin(2*a)/g,H=u*u*Math.sin(a)**2/(2*g);$('projectileResult').textContent=`Time of flight = ${t.toFixed(2)} s | Range = ${R.toFixed(2)} m | Maximum height = ${H.toFixed(2)} m`;const c=$('projectileCanvas'),p=c.getContext('2d',{willReadFrequently:true});p.clearRect(0,0,c.width,c.height);p.strokeStyle='#9aa8bb';p.beginPath();p.moveTo(30,260);p.lineTo(675,260);p.stroke();p.strokeStyle='#245fc5';p.lineWidth=3;p.beginPath();for(let i=0;i<=100;i++){const tt=t*i/100,x=u*Math.cos(a)*tt,y=u*Math.sin(a)*tt-.5*g*tt*tt,px=30+x/R*620,py=260-y/H*210;if(i===0)p.moveTo(px,py);else p.lineTo(px,py)}p.stroke();p.fillStyle='#173b78';p.fillText('Launch',30,280);p.fillText('Range',620,280)}
+function ohmsLaw(){const v=+$('volt').value,r=+$('resist').value;if(r<=0)return toast('Resistance must be greater than zero');$('ohmResult').textContent=`Current I = V/R = ${(v/r).toFixed(3)} A`}
+function waveCalc(){const f=+$('freq').value,l=+$('wave').value;$('waveResult').textContent=`Wave speed v = fλ = ${(f*l).toFixed(3)} m/s`}
+function openSettings(){showModal(`<h3>Classroom settings</h3><div class="row"><label>Default board <select id="defaultBoard" class="field"><option>Whiteboard</option><option>Blackboard</option><option>Green chalkboard</option></select></label><label>Default pen size <select id="defaultSize" class="field"><option value="2">Small</option><option value="4" selected>Medium</option><option value="7">Large</option><option value="12">Bigger</option></select></label></div><div class="row"><label>Default writing colour <input id="defaultColour" type="color" value="#173b78"></label><label><input id="soundToggle" type="checkbox" checked> Enable interface sounds (where supported)</label></div><div class="row"><button class="action" onclick="applySettings()">Apply settings</button><button class="action secondary" onclick="exportAllLessons()">Backup lessons (JSON)</button></div><p style="font-size:12px;color:#65738a">Saved lessons are stored in this browser on this phone. Back up important work regularly. External AI and animation platforms need internet access.</p><button class="action danger" onclick="if(confirm('Delete all saved lessons?')){localStorage.removeItem('jsc_lessons');toast('Saved lessons cleared');closeModal()}">Delete all saved lessons</button>`)}
+function applySettings(){const mode=$('defaultBoard').value;$('size').value=$('defaultSize').value;$('sizePreset').value=$('defaultSize').value;$('colour').value=$('defaultColour').value;if(mode==='Blackboard'){dark=true;board.dataset.mode='black';board.classList.add('black');board.classList.remove('green-board')}else if(mode==='Green chalkboard'){dark=true;board.dataset.mode='green';board.classList.remove('black');board.classList.add('green-board')}else{dark=false;board.dataset.mode='white';board.classList.remove('black','green-board','blue')}$('boardTitle').textContent=mode;toast('Settings applied');closeModal()}
+function exportAllLessons(){const data=localStorage.getItem('jsc_lessons')||'[]';const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Joseph-Smart-Classroom-Lessons-Backup.json';a.click();URL.revokeObjectURL(url)}
+
+
+function pickColour(c){$('colour').value=c;toast('Colour selected')}
+function setSizePreset(v){$('size').value=v;toast('Stroke size set to '+v)}
+function openSymbols(){const symbols=['±','×','÷','√','∛','∞','≈','≠','≤','≥','∝','∑','∏','∫','∮','∂','Δ','θ','α','β','γ','λ','μ','π','Ω','ω','φ','ψ','∇','°','′','″','→','←','↔','⇒','⇌','∴','∵','∠','⊥','∥','△','□','○','⊕','⊗','∈','∉','⊂','∪','∩','∅','₀','₁','₂','₃','₄','₅','₆','₇','₈','₉','₊','₋','⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹'];showModal('<h3>Mathematics, Physics & professional symbols</h3><p style="font-size:11px;color:#65738a">Tap a symbol to insert it at the centre of the board. You can also copy it into the equation box.</p><div id="symbolGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div><div class="row"><input id="customSymbol" class="field" style="flex:1" placeholder="Type or paste another symbol"><button class="action" onclick="insertCustomSymbol()">Insert</button></div>');const g=$('symbolGrid');symbols.forEach(s=>{const b=document.createElement('button');b.className='tool';b.style.fontSize='18px';b.style.padding='10px 2px';b.textContent=s;b.onclick=()=>insertSymbol(s);g.append(b)})}
+function insertSymbol(s){if(!boardScreen.classList.contains('active'))newLesson('white');remember();ctx.save();ctx.fillStyle=$('colour').value;ctx.font=`${$('fontSize').value}px ${$('writingStyle').value}`;ctx.fillText(s,canvas.clientWidth/2,canvas.clientHeight/2);ctx.restore();closeModal();toast('Symbol inserted')}
+function insertCustomSymbol(){const s=$('customSymbol').value;if(s)insertSymbol(s)}
+function openPlatforms(){showModal('<h3>AI & learning platforms</h3><p style="font-size:12px;color:#65738a">These services open online and may require an internet connection or account. They are external platforms, not built-in offline AI.</p><div class="page-list"><a class="page-item" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT — AI teaching assistant ↗</a><a class="page-item" href="https://www.khanacademy.org/" target="_blank" rel="noopener">Khan Academy — lessons and practice ↗</a><a class="page-item" href="https://phet.colorado.edu/" target="_blank" rel="noopener">PhET — interactive science simulations ↗</a><a class="page-item" href="https://www.geogebra.org/" target="_blank" rel="noopener">GeoGebra — mathematics and geometry ↗</a><a class="page-item" href="https://www.desmos.com/" target="_blank" rel="noopener">Desmos — graphing calculator ↗</a></div>')}
+function openAnimationPlatforms(){showModal('<h3>Subject animation & visual lesson creators</h3><p style="font-size:12px;color:#65738a">Use these online services to create visual explanations and animations. Availability and free features may vary.</p><div class="page-list"><a class="page-item" href="https://www.canva.com/" target="_blank" rel="noopener">Canva — animated presentations and educational videos ↗</a><a class="page-item" href="https://www.animaker.com/" target="_blank" rel="noopener">Animaker — animated explainer videos ↗</a><a class="page-item" href="https://www.adobe.com/express/" target="_blank" rel="noopener">Adobe Express — animated visual content ↗</a><a class="page-item" href="https://scratch.mit.edu/" target="_blank" rel="noopener">Scratch — interactive subject animations and projects ↗</a><a class="page-item" href="https://phet.colorado.edu/" target="_blank" rel="noopener">PhET — science simulations ↗</a></div>')}
+
+function openAudioHelp(){if(!boardScreen.classList.contains('active'))newLesson('white');toast('Use the recording bar above the board. Allow microphone permission when asked.')}
+async function startRecording(){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Audio recording is not supported in this preview. Try the app through HTTPS or a supported browser.');return}try{if(mediaRecorder&&mediaRecorder.state!=='inactive')return;const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});audioChunks=[];
+let preferredType='';
+if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) preferredType='audio/webm;codecs=opus';
+else if(MediaRecorder.isTypeSupported('audio/webm')) preferredType='audio/webm';
+else if(MediaRecorder.isTypeSupported('audio/mp4')) preferredType='audio/mp4';
+mediaRecorder=preferredType?new MediaRecorder(stream,{mimeType:preferredType}):new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data)};mediaRecorder.onstop=()=>{recordedBlob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});$('audioPlayer').src=URL.createObjectURL(recordedBlob);$('audioPlayer').classList.remove('hidden');$('downloadAudioBtn').classList.remove('hidden');stream.getTracks().forEach(t=>t.stop());$('recordStatus').textContent='Recording ready'};mediaRecorder.start();recordStart=Date.now()-elapsed*1000;timer=setInterval(()=>{elapsed=Math.floor((Date.now()-recordStart)/1000);$('recordTime').textContent=new Date(elapsed*1000).toISOString().slice(14,19)},500);$('recordStatus').textContent='Recording…';toast('Microphone recording started')}catch(e){toast('Microphone permission denied or unavailable: '+e.message)}}
+function pauseRecording(){if(mediaRecorder?.state==='recording'){mediaRecorder.pause();clearInterval(timer);$('recordStatus').textContent='Paused'}}
+function resumeRecording(){if(mediaRecorder?.state==='paused'){mediaRecorder.resume();recordStart=Date.now()-elapsed*1000;timer=setInterval(()=>{elapsed=Math.floor((Date.now()-recordStart)/1000);$('recordTime').textContent=new Date(elapsed*1000).toISOString().slice(14,19)},500);$('recordStatus').textContent='Recording…'}}
+function stopRecording(){if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();clearInterval(timer);elapsed=0;$('recordTime').textContent='00:00'}else toast('No active recording')}
+function downloadAudio(){if(!recordedBlob)return toast('Record audio first');const url=URL.createObjectURL(recordedBlob),a=document.createElement('a');a.href=url;a.download='Joseph-Smart-Classroom-lesson-audio.'+(recordedBlob.type.includes('mp4')?'m4a':recordedBlob.type.includes('ogg')?'ogg':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+</script>
+</body></html>
