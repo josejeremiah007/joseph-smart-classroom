@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#173b78">
+<title>Joseph Smart Classroom</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#e9edf5;color:#17243b;overflow:hidden}
+header{height:55px;background:#173b78;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+header strong{font-size:16px}
+button,input,select{font:inherit}
+button{border:0;border-radius:7px;padding:9px;background:#edf2fa;color:#173b78;font-weight:600;white-space:nowrap}
+button.active{background:#2864c5;color:white}
+.toolbar{display:flex;gap:6px;overflow-x:auto;padding:8px;background:white;white-space:nowrap}
+#boardArea{height:calc(100dvh - 166px);position:relative;padding:8px}
+#board{width:100%;height:100%;display:block;background:white;border:2px solid #c5cede;border-radius:8px;touch-action:none}
+#bottom{height:48px;background:#173b78;display:flex;align-items:center;justify-content:space-around;overflow-x:auto}
+#bottom button{background:#315b99;color:white}
+#pages{display:flex;align-items:center;gap:5px;background:#dce4f1;padding:5px}
+#pages span{font-size:13px}
+#settings{position:absolute;z-index:20;top:8px;left:8px;background:white;padding:12px;border-radius:10px;box-shadow:0 3px 15px #0004;display:none;max-height:85%;overflow:auto}
+#settings label{display:block;margin:10px 0}
+#instrument{position:absolute;z-index:10;display:none;top:35%;left:15%;width:220px;height:45px;background:#fff4bd;border:2px solid #d59a28;touch-action:none;display:none}
+#instrumentHandle{position:absolute;right:-15px;top:-15px;background:#173b78;color:white;border-radius:50%}
+#instrumentText{font-size:10px}
+#textInput{position:absolute;z-index:15;display:none;padding:5px;border:2px solid #2864c5}
+</style>
+</head>
+
+<body>
+
+<header>
+<strong>Joseph Smart Classroom</strong>
+<button onclick="toggleSettings()">⚙ Settings</button>
+</header>
+
+<div class="toolbar" id="tools">
+<button class="active" data-tool="pen">✒ Pen</button>
+<button data-tool="pencil">✏ Pencil</button>
+<button data-tool="marker">🖊 Marker</button>
+<button data-tool="highlighter">🖍 Highlighter</button>
+<button data-tool="chalk">▰ Chalk</button>
+<button data-tool="line">／ Line</button>
+<button data-tool="rect">▱ Rectangle</button>
+<button data-tool="circle">◯ Circle</button>
+<button data-tool="triangle">△ Triangle</button>
+<button data-tool="text">T Text</button>
+<button data-tool="eraser">⌫ Eraser</button>
+<button onclick="activateLasso()">Lasso Eraser</button>
+<button onclick="showInstrument('ruler')">Ruler</button>
+<button onclick="showInstrument('protractor')">Protractor</button>
+<button onclick="showInstrument('compass')">Compass</button>
+</div>
+
+<div class="toolbar">
+<label>Colour <input type="color" id="colour" value="#173b78"></label>
+<label>Size <input type="range" id="size" min="1" max="35" value="4"></label>
+<button onclick="undo()">↶ Undo</button>
+<button onclick="redo()">↷ Redo</button>
+<button onclick="clearBoard()">Clear</button>
+<button onclick="changeBackground('white')">Whiteboard</button>
+<button onclick="changeBackground('black')">Blackboard</button>
+<button onclick="changeBackground('green')">Greenboard</button>
+</div>
+
+<div id="boardArea">
+<canvas id="board"></canvas>
+
+<div id="instrument">
+<span id="instrumentText"></span>
+<button id="instrumentHandle">↻</button>
+</div>
+
+<div id="settings">
+<h3>Classroom settings</h3>
+<label>Board background
+<select id="bgSelect" onchange="changeBackground(this.value)">
+<option value="white">Whiteboard</option>
+<option value="black">Blackboard</option>
+<option value="green">Greenboard</option>
+</select></label>
+<label>Drawing colour <input type="color" id="colour2" value="#173b78"></label>
+<label>Brush size <input type="range" id="size2" min="1" max="35" value="4"></label>
+<button onclick="saveLesson()">Save lesson</button>
+<button onclick="loadLesson()">Open lesson</button>
+<button onclick="exportImage()">Export PNG</button>
+<button onclick="toggleSettings()">Close</button>
+</div>
+</div>
+
+<div id="pages">
+<button onclick="previousPage()">◀</button>
+<button onclick="addPage()">＋ Page</button>
+<span id="pageLabel">Page 1</span>
+<button onclick="nextPage()">Page ▶</button>
+</div>
+
+<div id="bottom">
+<button onclick="startRecording()">● Record</button>
+<button onclick="pauseRecording()">Ⅱ Pause</button>
+<button onclick="stopRecording()">■ Stop</button>
+<button onclick="playRecording()">▶ Play</button>
+<button onclick="togglePresent()">Present</button>
+</div>
+
+<script>
+const canvas=document.getElementById("board");
+const ctx=canvas.getContext("2d",{willReadFrequently:true});
+const area=document.getElementById("boardArea");
+
+let tool="pen";
+let colour="#173b78";
+let size=4;
+let background="white";
+let drawing=false;
+let startX=0,startY=0;
+let history=[],redoHistory=[];
+let pages=[],pageIndex=0;
+let lasso=false,lassoPoints=[];
+let previewData=null;
+let recorder=null,recordedChunks=[],audioURL=null;
+let recordingStream=null;
+
+function resizeCanvas(){
+ const old=canvas.toDataURL();
+ canvas.width=area.clientWidth-16;
+ canvas.height=area.clientHeight-16;
+ if(old){
+  const img=new Image();
+  img.onload=()=>ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  img.src=old;
+ }
+ if(!history.length)setBackground();
+}
+window.addEventListener("resize",resizeCanvas);
+
+function setBackground(){
+ ctx.fillStyle=background==="black"?"#111":
+ background==="green"?"#176b43":"white";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+function changeBackground(v){
+ saveState();
+ background=v;
+ setBackground();
+}
+function saveState(){
+ history.push(JSON.stringify({
+  image:canvas.toDataURL(),
+  background
+ }));
+ if(history.length>40)history.shift();
+ redoHistory=[];
+}
+function restore(data){
+ if(!data)return;
+ const state=JSON.parse(data);
+ background=state.background;
+ const img=new Image();
+ img.onload=()=>{
+  setBackground();
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ };
+ img.src=state.image;
+}
+function undo(){
+ if(!history.length)return;
+ redoHistory.push(JSON.stringify({
+  image:canvas.toDataURL(),background
+ }));
+ restore(history.pop());
+}
+function redo(){
+ if(!redoHistory.length)return;
+ history.push(JSON.stringify({
+  image:canvas.toDataURL(),background
+ }));
+ restore(redoHistory.pop());
+}
+
+document.querySelectorAll("[data-tool]").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll("[data-tool]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  tool=b.dataset.tool;
+  lasso=false;
+ };
+});
+
+document.getElementById("colour").oninput=e=>{
+ colour=e.target.value;
+ document.getElementById("colour2").value=colour;
+};
+document.getElementById("colour2").oninput=e=>{
+ colour=e.target.value;
+ document.getElementById("colour").value=colour;
+};
+document.getElementById("size").oninput=e=>{
+ size=Number(e.target.value);
+ document.getElementById("size2").value=size;
+};
+document.getElementById("size2").oninput=e=>{
+ size=Number(e.target.value);
+ document.getElementById("size").value=size;
+};
+
+function position(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+canvas.addEventListener("pointerdown",startDraw);
+canvas.addEventListener("pointermove",draw);
+canvas.addEventListener("pointerup",endDraw);
+canvas.addEventListener("pointercancel",endDraw);
+
+function startDraw(e){
+ e.preventDefault();
+ canvas.setPointerCapture(e.pointerId);
+ const p=position(e);
+ startX=p.x;
+ startY=p.y;
+ drawing=true;
+ saveState();
+ previewData=canvas.toDataURL();
+
+ if(lasso){
+  lassoPoints=[p];
+  return;
+ }
+
+ if(tool==="text"){
+  const t=prompt("Enter your text:");
+  if(t){
+   ctx.fillStyle=colour;
+   ctx.font="20px Arial";
+   ctx.fillText(t,p.x,p.y);
+  }
+  drawing=false;
+ }
+}
+
+function draw(e){
+ if(!drawing)return;
+ e.preventDefault();
+ const p=position(e);
+
+ if(lasso){
+  lassoPoints.push(p);
+  ctx.beginPath();
+  ctx.strokeStyle="red";
+  ctx.lineWidth=2;
+  ctx.moveTo(lassoPoints[lassoPoints.length-2].x,
+  lassoPoints[lassoPoints.length-2].y);
+  ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+  return;
+ }
+
+ if(["line","rect","circle","triangle"].includes(tool)){
+  const img=new Image();
+  img.onload=()=>{
+   if(!drawing)return;
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   ctx.beginPath();
+   ctx.strokeStyle=colour;
+   ctx.lineWidth=size;
+
+   if(tool==="line"){
+    ctx.moveTo(startX,startY);
+    ctx.lineTo(p.x,p.y);
+   }
+   if(tool==="rect"){
+    ctx.strokeRect(startX,startY,p.x-startX,p.y-startY);
+   }
+   if(tool==="circle"){
+    ctx.arc(startX,startY,Math.hypot(p.x-startX,p.y-startY),0,Math.PI*2);
+   }
+   if(tool==="triangle"){
+    ctx.moveTo(startX,startY);
+    ctx.lineTo(p.x,startY);
+    ctx.lineTo((startX+p.x)/2,p.y);
+    ctx.closePath();
+   }
+   ctx.stroke();
+  };
+  img.src=previewData;
+  return;
+ }
+
+ ctx.beginPath();
+ ctx.moveTo(startX,startY);
+ ctx.lineTo(p.x,p.y);
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+
+ ctx.globalCompositeOperation="source-over";
+ ctx.strokeStyle=tool==="eraser"?
+ (background==="white"?"white":background==="black"?"#111":"#176b43"):colour;
+
+ ctx.lineWidth=tool==="eraser"?size*4:
+ tool==="marker"?size*2:
+ tool==="highlighter"?size*4:size;
+
+ ctx.globalAlpha=tool==="highlighter"?.25:
+ tool==="pencil"?.55:tool==="chalk"?.8:1;
+
+ ctx.stroke();
+ ctx.globalAlpha=1;
+ startX=p.x;
+ startY=p.y;
+}
+
+function endDraw(){
+ if(!drawing)return;
+ drawing=false;
+
+ if(lasso&&lassoPoints.length>2){
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(lassoPoints[0].x,lassoPoints[0].y);
+  lassoPoints.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.closePath();
+  ctx.globalCompositeOperation="destination-out";
+  ctx.fill();
+  ctx.restore();
+ }
+ lasso=false;
+ lassoPoints=[];
+ previewData=null;
+}
+
+function activateLasso(){
+ lasso=true;
+ tool="eraser";
+ document.querySelectorAll("[data-tool]").forEach(b=>b.classList.remove("active"));
+}
+
+function clearBoard(){
+ if(confirm("Clear this board?")){
+  saveState();
+  setBackground();
+ }
+}
+
+function toggleSettings(){
+ const s=document.getElementById("settings");
+ s.style.display=s.style.display==="block"?"none":"block";
+}
+
+function saveLesson(){
+ localStorage.setItem("josephLesson",JSON.stringify({
+  image:canvas.toDataURL(),
+  background
+ }));
+ alert("Lesson saved successfully.");
+}
+
+function loadLesson(){
+ const data=localStorage.getItem("josephLesson");
+ if(!data){alert("No saved lesson found.");return;}
+ const lesson=JSON.parse(data);
+ background=lesson.background;
+ restore(JSON.stringify(lesson));
+}
+
+function exportImage(){
+ const a=document.createElement("a");
+ a.download="Joseph-Smart-Classroom.png";
+ a.href=canvas.toDataURL("image/png");
+ a.click();
+}
+
+function addPage(){
+ pages[pageIndex]=JSON.stringify({
+  image:canvas.toDataURL(),background
+ });
+ pages.push(null);
+ pageIndex=pages.length-1;
+ setBackground();
+ updatePageLabel();
+}
+
+function nextPage(){
+ if(pageIndex>=pages.length-1)return;
+ pages[pageIndex]=JSON.stringify({
+  image:canvas.toDataURL(),background
+ });
+ pageIndex++;
+ if(pages[pageIndex])restore(pages[pageIndex]);
+ else setBackground();
+ updatePageLabel();
+}
+
+function previousPage(){
+ if(pageIndex===0)return;
+ pages[pageIndex]=JSON.stringify({
+  image:canvas.toDataURL(),background
+ });
+ pageIndex--;
+ if(pages[pageIndex])restore(pages[pageIndex]);
+ else setBackground();
+ updatePageLabel();
+}
+
+function updatePageLabel(){
+ document.getElementById("pageLabel").textContent="Page "+(pageIndex+1);
+}
+
+function showInstrument(type){
+ const el=document.getElementById("instrument");
+ const label=document.getElementById("instrumentText");
+ el.style.display="block";
+
+ if(type==="ruler"){
+  el.style.width="260px";
+  el.style.height="45px";
+  label.textContent="RULER | 0 1 2 3 4 5 6 7 8 9 10";
+ }
+ if(type==="protractor"){
+  el.style.width="180px";
+  el.style.height="100px";
+  label.textContent="PROTRACTOR | 0° 30° 60° 90° 120° 150° 180°";
+ }
+ if(type==="compass"){
+  el.style.width="90px";
+  el.style.height="90px";
+  label.textContent="COMPASS";
+ }
+}
+
+let moving=false,offsetX=0,offsetY=0;
+const instrument=document.getElementById("instrument");
+
+instrument.addEventListener("pointerdown",e=>{
+ if(e.target.id==="instrumentHandle")return;
+ moving=true;
+ offsetX=e.clientX-instrument.offsetLeft;
+ offsetY=e.clientY-instrument.offsetTop;
+ instrument.setPointerCapture(e.pointerId);
+});
+instrument.addEventListener("pointermove",e=>{
+ if(!moving)return;
+ instrument.style.left=(e.clientX-offsetX)+"px";
+ instrument.style.top=(e.clientY-offsetY)+"px";
+});
+instrument.addEventListener("pointerup",()=>moving=false);
+
+document.getElementById("instrumentHandle").onclick=()=>{
+ instrument.style.transform=instrument.style.transform==="rotate(15deg)"?"rotate(0deg)":"rotate(15deg)";
+};
+
+function togglePresent(){
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen?.();
+ }else{
+  document.exitFullscreen?.();
+ }
+}
+
+async function startRecording(){
+ try{
+  recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordedChunks=[];
+  recorder=new MediaRecorder(recordingStream);
+  recorder.ondataavailable=e=>{
+   if(e.data.size)recordedChunks.push(e.data);
+  };
+  recorder.onstop=()=>{
+   const blob=new Blob(recordedChunks,{type:"audio/webm"});
+   if(audioURL)URL.revokeObjectURL(audioURL);
+   audioURL=URL.createObjectURL(blob);
+   recordingStream.getTracks().forEach(t=>t.stop());
+   alert("Recording completed.");
+  };
+  recorder.start();
+  alert("Recording started.");
+ }catch(e){
+  alert("Microphone access is unavailable. Please allow microphone permission.");
+ }
+}
+
+function pauseRecording(){
+ if(recorder&&recorder.state==="recording")recorder.pause();
+ else if(recorder&&recorder.state==="paused")recorder.resume();
+}
+
+function stopRecording(){
+ if(recorder&&recorder.state!=="inactive")recorder.stop();
+}
+
+function playRecording(){
+ if(!audioURL){alert("No recording available.");return;}
+ new Audio(audioURL).play();
+}
+
+resizeCanvas();
+</script>
+</body>
+</html>
